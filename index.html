@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Space | Soundtrack of Life</title>
+    <style>
+        /* --- DESIGN SYSTEM & VARS --- */
+        :root {
+            --bg-glow: #0a0a0c;
+            --bg-card: rgba(18, 18, 22, 0.6); /* Translucent cards */
+            --bg-card-hover: rgba(26, 26, 34, 0.85);
+            --accent: #da22ff;
+            --accent-glow: rgba(218, 34, 255, 0.4);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --font: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            /* Background image definition - update this to your actual image filename */
+            --bg-image: url('my_soundtrack_of_life_background.jpg'); 
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-glow);
+            background-image: linear-gradient(rgba(10, 10, 12, 0.4), rgba(10, 10, 12, 0.9)), var(--bg-image);
+            background-size: cover;
+            background-attachment: fixed; /* Parallax effect */
+            background-position: center top;
+            color: var(--text-main);
+            font-family: var(--font);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* --- HERO SECTION --- */
+        header {
+            position: relative;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: transparent;
+            padding: 20px;
+        }
+
+        header h1 {
+            font-size: 4rem;
+            font-weight: 900;
+            letter-spacing: -1px;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #fff 30%, var(--text-muted));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 30px;
+        }
+
+        .cta-btn {
+            display: inline-block;
+            padding: 14px 32px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #fff;
+            background: transparent;
+            border: 2px solid var(--accent);
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        .cta-btn:hover {
+            background: var(--accent);
+            box-shadow: 0 0 30px var(--accent);
+            transform: translateY(-2px);
+        }
+
+        /* --- ROTATION GRID (THE BIG THREE) --- */
+        #rotation {
+            display: none; /* Hidden until explore button is clicked */
+            padding: 100px 5% 50px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        #rotation:target {
+            display: block;
+            animation: fadeIn 0.8s ease forwards;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 50px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 50px;
+            height: 2px;
+            background: var(--accent);
+            margin: 10px auto 0;
+        }
+
+        .grid-3col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .artist-card {
+            background: var(--bg-card);
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .artist-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            background-color: var(--bg-card-hover);
+        }
+
+        .artist-card h3 {
+            font-size: 2rem;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+            cursor: pointer;
+        }
+
+        .artist-card h3:hover {
+            color: var(--accent);
+        }
+
+        .vibe-tag {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 25px;
+        }
+
+        /* --- HOVER POPUP SYSTEM --- */
+        .track-reveal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 10, 12, 0.98);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+        }
+
+        .artist-card:hover .track-reveal {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .track-reveal span {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--accent);
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+
+        .track-reveal p {
+            font-size: 1.3rem;
+            font-weight: 700;
+            font-style: italic;
+        }
+
+        /* --- ALL-TIME GREATS SECTION --- */
+        #hall-of-fame {
+            background-color: transparent !important;
+            padding: 80px 5% 120px;
+            max-width: 1000px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 40px;
+            margin-bottom: 50px;
+        }
+
+        .hm-tag {
+            position: relative;
+            background: var(--bg-card);
+            border: 1px solid #333;
+            color: var(--text-main);
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .hm-tag:hover {
+            background: #fff;
+            color: #000;
+            border-color: #fff;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        /* Tooltips */
+        .hm-tag .tooltip {
+            position: absolute;
+            bottom: 130%;
+            left: 50%;
+            transform: translateX(-50%) translateY(10px);
+            background: rgba(0, 0, 0, 0.95);
+            color: #fff;
+            border: 1px solid #333;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        .hm-tag .tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 6px;
+            border-style: solid;
+            border-color: rgba(0, 0, 0, 0.95) transparent transparent transparent;
+        }
+
+        .hm-tag:hover .tooltip {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .tooltip em {
+            color: var(--accent);
+            font-style: normal;
+            font-weight: bold;
+        }
+
+        /* --- DYNAMIC RECOMMENDATIONS CONTAINER --- */
+        .rec-container {
+            display: none;
+            background: rgba(20, 20, 25, 0.7);
+            border: 1px solid var(--accent);
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 600px;
+            margin: 40px auto 0;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 35px rgba(218, 34, 255, 0.15);
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        .rec-header {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+
+        .rec-artist {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+        }
+
+        .rec-tracks-list {
+            list-style: none;
+            margin: 20px 0 30px;
+        }
+
+        .rec-track-item {
+            font-size: 1.2rem;
+            font-weight: 600;
+            font-style: italic;
+            padding: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+        }
+
+        .rec-track-item:last-child {
+            border-bottom: none;
+        }
+
+        .shuffle-btn {
+            background: transparent;
+            border: 1px solid var(--text-muted);
+            color: var(--text-muted);
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .shuffle-btn:hover {
+            border-color: #fff;
+            color: #fff;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            header h1 { font-size: 2.8rem; }
+            header p { font-size: 1rem; }
+            .grid-3col { grid-template-columns: 1fr; }
+            .rec-artist { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <p>My Space</p>
+        <h1>Life Has a Soundtrack.</h1>
+        <a href="#rotation" class="cta-btn">Explore My Rotation</a>
+    </header>
+
+    <main id="rotation">
+        <h2 class="section-title">Heavy Rotation</h2>
+        
+        <div class="grid-3col">
+            <div class="artist-card" data-artist="The Weeknd">
+                <h3>The Weeknd</h3>
+                <div class="vibe-tag">R&B / Pop</div>
+                <div class="track-reveal">
+                    <span>Favorite Track</span>
+                    <p>Call Out My Name</p>
+                </div>
+            </div>
+
+            <div class="artist-card" data-artist="CAS">
+                <h3>CAS</h3>
+                <div class="vibe-tag">Ambient / Pop / Slowcore</div>
+                <div class="track-reveal">
+                    <span>Favorite Track</span>
+                    <p>Cry</p>
+                </div>
+            </div>
+
+            <div class="artist-card" data-artist="Radiohead">
+                <h3>Radiohead</h3>
+                <div class="vibe-tag">Rock / Pop</div>
+                <div class="track-reveal">
+                    <span>Favorite Track</span>
+                    <p>No Surprises</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <section id="hall-of-fame">
+        <h2 class="section-title">All-Time Greats</h2>
+        
+        <div class="tags-container">
+            <div class="hm-tag" data-artist="Lana Del Rey">Lana Del Rey<div class="tooltip">Fav: <em>Ultraviolence</em></div></div>
+            <div class="hm-tag" data-artist="Ariana Grande">Ariana Grande<div class="tooltip">Fav: <em>Love Me Harder</em></div></div>
+            <div class="hm-tag" data-artist="PartyNextDoor">PartyNextDoor<div class="tooltip">Fav: <em>TBH</em></div></div>
+            <div class="hm-tag" data-artist="Daniel Caesar">Daniel Caesar<div class="tooltip">Fav: <em>Who Knows</em></div></div>
+            <div class="hm-tag" data-artist="Mac DeMarco">Mac DeMarco<div class="tooltip">Fav: <em>Another Heart</em></div></div>
+            <div class="hm-tag" data-artist="Tame Impala">Tame Impala<div class="tooltip">Fav: <em>Let It Happen</em></div></div>
+            <div class="hm-tag" data-artist="Frank Ocean">Frank Ocean<div class="tooltip">Fav: <em>White Ferrari</em></div></div>
+            <div class="hm-tag" data-artist="The Smiths">The Smiths<div class="tooltip">Fav: <em>There Is a Light That Never Goes Out</em></div></div>
+            <div class="hm-tag" data-artist="Beabadoobee">Beabadoobee<div class="tooltip">Fav: <em>The Perfect Pair</em></div></div>
+            <div class="hm-tag" data-artist="The Neighbourhood">The Neighbourhood<div class="tooltip">Fav: <em>Reflections</em></div></div>
+        </div>
+
+        <div class="rec-container" id="rec-box">
+            <div class="rec-header">More from this vibe</div>
+            <div class="rec-artist" id="rec-artist-title">Artist Name</div>
+            <ul class="rec-tracks-list" id="rec-list"></ul>
+            <button class="shuffle-btn" id="shuffle-trigger">One-Click Shuffle</button>
+        </div>
+    </section>
+
+    <script>
+        const artistTrackPool = {
+            "The Weeknd": ["Blinding Lights", "Save Your Tears", "Starboy", "After Hours", "The Hills", "Reminder", "Wicked Games", "Save Your Tears", "Starboy", "Die For You", "Often", "In Your Eyes", "Earned It",
+            "Out of Time", "Sacrifice", "Heartless", "Is There Someone Else?"],
+            "CAS": ["Nothing's Gonna Hurt You Baby", "Apocalypse", "K.", "Sunset", "Heavenly", "Sweet", "Pistol"],
+            "Radiohead": ["Creep", "Karma Police", "High and Dry", "Fake Plastic Trees", "Paranoid Android", "Exit Music (For a Film)"],
+            "Lana Del Rey": ["Video Games", "Born to Die", "Summertime Sadness", "West Coast", "Norman F***ing Rockwell", "A&W"],
+            "Ariana Grande": ["7 rings", "thank u, next", "Into You", "Positions", "we can't be friends", "God is a woman"],
+            "PartyNextDoor": ["Recognize", "Break from Toronto", "Come and See Me", "Wus Good / Curious", "Persian Rugs"],
+            "Daniel Caesar": ["Best Part", "Get You", "Japanese Denim", "Always", "Blessed"],
+            "Mac DeMarco": ["Chamber of Reflection", "Salad Days", "For the First Time", "My Kind of Woman", "On the Level"],
+            "Tame Impala": ["The Less I Know the Better", "New Person, Same Old Mistakes", "Borderline", "Feels Like We Only Go Backward"],
+            "Frank Ocean": ["Pink + White", "Thinkin Bout You", "Nights", "Novacane", "Chanel", "Lost"],
+            "The Smiths": ["This Charming Man", "Heaven Knows I'm Miserable Now", "How Soon Is Now?", "Panic", "Bigmouth Strikes Again"],
+            "Beabadoobee": ["Coffee", "Glue Song", "Talk", "Apple Cider", "10:36"],
+            "The Neighbourhood": ["Sweater Weather", "Daddy Issues", "Softcore", "Scary Love", "Stargazing"]
+        };
+
+        let currentActiveArtist = "";
+
+        function showRandomTracks(artistName) {
+            currentActiveArtist = artistName;
+            const tracks = artistTrackPool[artistName] || ["Track A", "Track B"];
+            
+            const shuffled = [...tracks].sort(() => 0.5 - Math.random());
+            const selectedTracks = shuffled.slice(0, 2);
+
+            const recBox = document.getElementById("rec-box");
+            const titleNode = document.getElementById("rec-artist-title");
+            const listNode = document.getElementById("rec-list");
+
+            titleNode.textContent = artistName;
+            listNode.innerHTML = ""; 
+
+            selectedTracks.forEach(track => {
+                const li = document.createElement("li");
+                li.className = "rec-track-item";
+                li.textContent = track;
+                listNode.appendChild(li);
+            });
+
+            recBox.style.display = "block";
+            recBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        document.querySelectorAll("[data-artist]").forEach(element => {
+            element.addEventListener("click", () => {
+                const artist = element.getAttribute("data-artist");
+                if (artist) showRandomTracks(artist);
+            });
+        });
+
+        document.getElementById("shuffle-trigger").addEventListener("click", () => {
+            if (currentActiveArtist) showRandomTracks(currentActiveArtist);
+        });
+    </script>
+</body>
+</html>
